@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub 偵察機</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #1a1a2e;  /* 深色背景 */
+      padding: 20px;
+    }
+    .box {
+      max-width: 400px;
+      margin: 0 auto;
+      background: #16213e;  /* 深色卡片背景 */
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    h1 {
+      color: white;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #ccc;
+      border-radius: 5px;
+      width: 60%;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #e94560;  /* 亮紅色按鈕 */
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff6b6b;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #0f3460;
+    }
+    .avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;  /* 圓形！50% = 半徑 = 圓 */
+      border: 5px solid #e94560;
+    }
+    .name {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: white;
+    }
+    .error {
+      color: white;
+      padding: 15px;
+      background: #e94560;
+      border-radius: 5px;
+    }
+    .result p {
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🔍 GitHub 偵察機</h1>
+    <input type="text" id="nameInput" placeholder="輸入 GitHub 用戶名">
+    <button onclick="search()">🔎 搜尋</button>
+    
+    <!-- 這裡會顯示結果或錯誤訊息 -->
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // ====== 第一關：記住你打的字 ======
+    // 這行程式碼會去「找到」那個輸入框，把你打的字拿出來
+    let userName = document.getElementById('nameInput').value;
+
+    // ====== 第二關：按下按鈕要做的動作 ======
+    function search() {
+      // 再次確認你現在打了什麼字
+      let userName = document.getElementById('nameInput').value;
+      
+      // 如果沒打字，就跳出提示
+      if (!userName) {
+        alert("請先輸入名字喔！");
+        return;
+      }
+
+    // ====== 第三關：派出信鴿去 GitHub ======
+    // fetch 就像派出一隻信鴿，飛到 GitHub 的圖書館
+    fetch("https://api.github.com/users/" + userName)
+      .then(function(response) {
+        // 信鴿回來了！先檢查有沒有找到（狀態碼是不是 200）
+        if (!response.ok) {
+          // 如果不是 200，就代表「查無此人」
+          throw new Error("Not Found");
+        }
+        return response.json();
+      })
+      .then(function(data) {
+        // ====== 第四關：檢查看沒找到 ======
+        // ====== 第五關：顯示照片和名字 ======
+        // 把找到的資料（照片、名字）顯示在網頁上
+        document.getElementById('result').innerHTML = 
+          '<div class="result">' +
+          '<img class="avatar" src="' + data.avatar_url + '">' +
+          '<div class="name">' + data.login + '</div>' +
+          '<p>追蹤者：' + data.followers + '</p>' +
+          '</div>';
+      })
+      // ====== 如果信鴿迷路（網路錯誤）或是「查無此人」 ======
+      .catch(function(error) {
+        document.getElementById('result').innerHTML = 
+          '<div class="error">❌ 查無此人！這個用戶不存在喔！</div>';
+      });
+    }
+  </script>
+</body>
+</html>
